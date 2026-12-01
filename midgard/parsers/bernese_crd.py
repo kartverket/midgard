@@ -12,6 +12,9 @@ Description:
 
 Reads data from files in Bernese v5.2 CRD format.
 
+The parser can also read a modified CRD file, where 9-char station identifiers are used instead of 4-char station
+identifiers. In this case argument 'ninechar_id' has to be set to True.
+
 """
 # Standard library imports
 from datetime import datetime
@@ -58,6 +61,23 @@ class BerneseCrdParser(LineParser):
 
     """
 
+    def __init__(
+        self,
+        *args: Tuple[Any],
+        ninechar_id: bool = False,
+        **kwargs: Dict[Any, Any],
+    ) -> None:
+        """Initialize Bernese CRD parser
+        
+        Args:
+            args:        Parameters without keyword.
+            ninechar_id: Use of 9-char station identifier instead of 4-char station identifier
+            kwargs:      Keyword arguments.
+        """
+        super().__init__(*args, **kwargs)
+        self.ninechar_id = ninechar_id
+
+
     def setup_parser(self) -> Dict[str, Any]:
         """Set up information needed for the parser
 
@@ -78,24 +98,43 @@ class BerneseCrdParser(LineParser):
         #
         self._parse_header()
 
-        # Parse data
-        # 
-        # ----+----1----+----2----+----3----+----4----+----5----+----6----+----7----+----8--
-        #   1  0ABI              2233557.47676   761080.39008  5906186.08412    A      G
-        #   2  AASC              3172870.25685   604208.64396  5481574.60291    A      G E
-        #   3  ADAC              1916240.25705   963577.10453  5986596.68012    A      G E
-        #   4  REYK              2587383.89197 -1043033.60556  5716564.19973    A      G E
-        #   5  REYZ              2587383.61728 -1043032.73718  5716564.50521
-        #   6  RIGA              3183898.83876  1421478.77924  5322810.95829    W      G E
-        #   7  RIND              2860555.73826   463969.57221  5662948.95409    A      G E
-        return dict(
-            autostrip=True,
-            comments="#",
-            names=("num", "station", "domes", "pos_x", "pos_y", "pos_z", "flag"),
-            delimiter=(3, 6, 10, 17, 15, 15, 5),
-            dtype=("f8", "U4", "U10", "f8", "f8", "f8", "U1"),
-            skip_header=6,
-        )
+        if self.ninechar_id:
+
+            # Parse data
+            # 
+            # ----+----1----+----2----+----3----+----4----+----5----+----6----+----7----+----8--
+            #   1  0ABI00SWE         2233557.47676   761080.39008  5906186.08412    A      G
+            #   2  REYK00ISL         2587383.89197 -1043033.60556  5716564.19973    A      G E
+            #   3  REYZ00ISL         2587383.61728 -1043032.73718  5716564.50521
+            #   4  RIGA00LVA         3183898.83876  1421478.77924  5322810.95829    W      G E
+            #   5  STAS00NOR         3275753.90940  321110.862600  5445041.88170    A      G E
+            return dict(
+                autostrip=True,
+                comments="#",
+                names=("num", "station", "domes", "pos_x", "pos_y", "pos_z", "flag"),
+                delimiter=(3, 11, 10, 17, 15, 15, 5),
+                dtype=("f8", "U9", "U10", "f8", "f8", "f8", "U1"),
+                skip_header=6,
+            )
+
+        else:
+
+            # Parse data
+            # 
+            # ----+----1----+----2----+----3----+----4----+----5----+----6----+----7----+----8--
+            #   1  0ABI         2233557.47676   761080.39008  5906186.08412    A      G
+            #   2  REYK         2587383.89197 -1043033.60556  5716564.19973    A      G E
+            #   3  REYZ         2587383.61728 -1043032.73718  5716564.50521
+            #   4  RIGA         3183898.83876  1421478.77924  5322810.95829    W      G E
+            #   5  STAS         3275753.90940  321110.862600  5445041.88170    A      G E
+            return dict(
+                autostrip=True,
+                comments="#",
+                names=("num", "station", "domes", "pos_x", "pos_y", "pos_z", "flag"),
+                delimiter=(3, 6, 10, 17, 15, 15, 5),
+                dtype=("f8", "U4", "U10", "f8", "f8", "f8", "U1"),
+                skip_header=6,
+            )
 
 
     def _parse_header(self) -> None:
