@@ -18,7 +18,7 @@ identifiers. In this case argument 'ninechar_id' has to be set to True.
 """
 # Standard library imports
 from datetime import datetime
-from typing import Any, Callable, Dict, List
+from typing import Any, Callable, Dict, List, Tuple
 
 # External library imports
 import numpy as np
