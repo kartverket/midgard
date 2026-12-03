@@ -34,18 +34,16 @@ def gfzrnx_crux(
     #
     # ----+----1----+----2----+----3----+----4----+----5----+----6----+----7----+----8----+----9----+----0----+----1
     # update_insert:
-    # O - ALES00NOR
-    # \"MARKER NAME\"         : { 0: \"ALES00NOR\" }
-    # \"MARKER NUMBER\"       : { 0: \"10336M001\" }
-    # \"OBSERVER / AGENCY\"   : { 0: \"Norwegian Mapping Authority\" }
-    # \"REC # / TYPE / VERS\" + 19970127:00000  20000426:00000  : { 0: \"3511A10131\", 1: \"TRIMBLE 4000SSI\", 2: \"7.28\" }
-    # \"REC # / TYPE / VERS\" + 20000426:00000  20090908:36000  : { 0: \"220191079\", 1: \"TRIMBLE MS750\", 2: \"1.20\" }
-    # \"ANT # / TYPE\" + 19970127:00000  19980613:00000  : { 0: \"220098660\", 1: \"TRM29659.00\", 2: \"FAIL\" }
-    # \"ANT # / TYPE\" + 19980613:00000  20080624:00000  : { 0: \"220098660\", 1: \"TRM29659.00\", 2: \"SCIS\" }
-    # \"ANT # / TYPE\" + 20080624:00000  99991231:86399  : { 0: \"30767859\", 1: \"TRM55971.00\", 2: \"NONE\" }
-    # \"APPROX POSITION XYZ\" +  19970127:00000  99991231:86399  : { 0: \"2938027.6157\", 1: \"319096.2115\", 2: \"5633413.7914\" }
-    # \"ANTENNA: DELTA H/E/N\" + 19970127:00000  99991231:86399  : { 0: \"5.536\", 1: \"0.005\", 2: \"-0.001\" }
-    # \"ANTENNA: DELTA H/E/N\" + 19970127:00000  99991231:86399  : { 0: \"5.536\", 1: \"0.005\", 2: \"-0.001\" }
+    # O - ALES00NOR:
+    # "MARKER NAME"         : { 0: "ALES00NOR" }
+    # "MARKER NUMBER"       : { 0: "10336M001" }
+    # "REC # / TYPE / VERS" + 19970127:000000 20000426:000000 : { 0: "3511A10131", 1: "TRIMBLE 4000SSI", 2: "7.28" }
+    # "REC # / TYPE / VERS" + 20000426:000000 20090908:100000 : { 0: "220191079", 1: "TRIMBLE MS750", 2: "1.20" }
+    # "ANT # / TYPE" + 19970127:000000 19980613:000000 : { 0: "220098660", 1: "TRM29659.00", 2: "FAIL" }
+    # "ANT # / TYPE" + 19980613:000000 20080624:000000 : { 0: "220098660", 1: "TRM29659.00", 2: "SCIS" }
+    # "ANT # / TYPE" + 20080624:000000 00000000:000000 : { 0: "30767859", 1: "TRM55971.00", 2: "NONE" }
+    # "APPROX POSITION XYZ" +  19970127:000000 00000000:000000 : { 0: "2938027.6157", 1: "319096.2115", 2: "5633413.7914" }
+    # "ANTENNA: DELTA H/E/N" + 19970127:000000 00000000:000000 : { 0: "5.536", 1: "0.005", 2: "-0.001" }
 
 
     log.info(f"Write station-dependent files {file_path}")
@@ -62,10 +60,10 @@ def gfzrnx_crux(
             fid.write("update_insert:\n")
 
             # ----+----1----+----2----+----3----+----4----+----5----+----6----+----7----+----8----+----9----+----0----+----1
-            # O - ALES00NOR
-            # \"MARKER NAME\"         : { 0: \"ALES00NOR\" }
-            # \"MARKER NUMBER\"       : { 0: \"10336M001\" }
-            # \"OBSERVER / AGENCY\"   : { 0: \"Norwegian Mapping Authority\", 1: \"Norwegian Mapping Authority\" }
+            # O - ALES00NOR:
+            # "MARKER NAME"         : { 0: "ALES00NOR" }
+            # "MARKER NUMBER"       : { 0: "10336M001" }
+            # "OBSERVER / AGENCY"   : { 0: "NMA", 1: "NMA" }
             idn = site_info[station]["identifier"]
 
             # Write 9-digit station name
@@ -113,7 +111,7 @@ def gfzrnx_crux(
             #)
             
             # ----+----1----+----2----+----3----+----4----+----5----+----6----+----7----+----8----+----9----+----0----+----1
-            # \"REC # / TYPE / VERS\" + 19970127:00000  20000426:00000  : { 0: \"3511A10131\", 1: \"TRIMBLE 4000SSI\", 2: \"7.28\" }
+            # "REC # / TYPE / VERS" + 19970127:000000 20000426:000000 : { 0: "3511A10131", 1: "TRIMBLE 4000SSI", 2: "7.28" }
             for date, rcv in site_info[station]["receiver"].history.items():
                 fid.write(
                     "\"REC # / TYPE / VERS\" + {date_from:15} {date_to:15} : {{ 0: \"{rcv_serial}\", 1: \"{rcv_type}\", 2: \"{firmware}\" }}\n".format(
@@ -126,7 +124,7 @@ def gfzrnx_crux(
                 )              
 
             # ----+----1----+----2----+----3----+----4----+----5----+----6----+----7----+----8----+----9----+----0----+----1
-            # \"ANT # / TYPE\" + 19980613:00000  20080624:00000  : { 0: \"220098660\", 1: \"TRM29659.00\", 2: \"SCIS\" }
+            # "ANT # / TYPE" + 19980613:000000 20080624:000000 : { 0: "220098660", 1: "TRM29659.00", 2: "SCIS" }
             for date, ant in site_info[station]["antenna"].history.items():
                 fid.write(
                     "\"ANT # / TYPE\" + {date_from:15} {date_to:15} : {{ 0: \"{ant_serial}\", 1: \"{ant_type}\", 2: \"{radome_type}\" }}\n".format(
@@ -139,7 +137,7 @@ def gfzrnx_crux(
                 )
 
             # ----+----1----+----2----+----3----+----4----+----5----+----6----+----7----+----8----+----9----+----0----+----1
-            # "APPROX POSITION XYZ" + 19970127:000000 20090908:000000 : { 0: "2938027.606", 1: "319096.208", 2: "5633413.781" }
+            # "APPROX POSITION XYZ" + 19970127:000000 00000000:000000 : { 0: "2938027.606", 1: "319096.208", 2: "5633413.781" }
             if (
                 "site_coord" in site_info[station]
             ):
@@ -172,20 +170,19 @@ def gfzrnx_crux(
 # AUXILIARY FUNCTIONS
 #                   
 def _get_yyyymmdd_hhmmss(date: datetime) -> str:
-    """Get date format <YYYYMMDD:SSSSS>
+    """Get date format <YYYYMMDD:hhmmss>
 
     Args:
         date:   Date
     
     Returns:
-        Date in format  <YYYYMMDD:SSSSS>
+        Date in format  <YYYYMMDD:hhmmss>
     """
-    seconds_per_day = str(int(date.hour * 3600 + date.minute * 60 + date.second)).zfill(5)
     datetime_limit = datetime(9999, 12, 31, 23, 59, 59, 999999)
 
     if date == datetime_limit:
         yyyymmdd_sssss="00000000:000000"
     else:
-        yyyymmdd_sssss=f"{date.strftime('%Y%m%d:%H%M%S')} #{seconds_per_day}"
+        yyyymmdd_sssss=f"{date.strftime('%Y%m%d:%H%M%S')}"
 
     return yyyymmdd_sssss
