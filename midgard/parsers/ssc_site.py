@@ -118,19 +118,19 @@ class SscSiteParser(ChainParser):
         cache["soln"] = line["soln"]
         pos_vel = dict()
         pos_vel.update({k: float(line.pop(k)) for k in list(line.keys()) if k.endswith(("X", "Y", "Z"))})
-        line["ref_epoch"] = yydddsssss(line["ref_epoch"])
+        line["ref_epoch"] = yydddsssss(line["ref_epoch"]).isoformat()
         pos_vel["ref_epoch"] = line.pop("ref_epoch")
         start = line.pop("start")
         if start and start[3:6] != "000":
-            pos_vel["start"] = yydddsssss(start)
+            pos_vel["start"] = yydddsssss(start).isoformat()
         else:
-            pos_vel["start"] = datetime.min
+            pos_vel["start"] = datetime.min.isoformat()
 
         end = line.pop("end")
         if end and end[3:6] != "000":
-            pos_vel["end"] = yydddsssss(end)
+            pos_vel["end"] = yydddsssss(end).isoformat()
         else:
-            pos_vel["end"] = datetime.max
+            pos_vel["end"] = datetime.max.isoformat()
 
         if "ref_system" in self.data.keys():
             pos_vel["ref_system"] = self.data["ref_system"]
