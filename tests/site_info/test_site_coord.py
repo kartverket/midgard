@@ -38,7 +38,7 @@ def test_site_coord_sinex_one_station_with_data(sinex_data_site_coord):
     assert np.allclose(c["kiri"].pos_sigma, np.array([0.00042754, 0.00012964, 0.00010695]))
     assert np.allclose(c["kiri"].vel, np.array([0.00915987, 0.06720133, 0.03124394]))
     assert np.allclose(c["kiri"].vel_sigma, np.array([5.0865e-05, 1.5316e-05, 1.2724e-05]))
-    assert c["kiri"].ref_epoch.datetime, datetime.datetime(2010, 1, 1, 0, 0)
+    assert c["kiri"].ref_epoch, datetime.datetime(2010, 1, 1, 0, 0)
     assert c["kiri"].system is None
 
 @pytest.mark.usefixtures("sinex_data")
@@ -143,7 +143,7 @@ def test_site_coord_ssc_one_station(ssc_data):
     assert np.allclose(c["gras"].vel, np.array([-0.0137,  0.0189,  0.0115]))
     assert np.allclose(c["gras"].vel_sigma, np.array([0.0001, 0.0001, 0.0001]))
     assert c["gras"].system is None
-    assert c["gras"].ref_epoch.datetime == datetime.datetime(2010, 1, 1, 0, 0)
+    assert c["gras"].ref_epoch == datetime.datetime(2010, 1, 1, 0, 0)
     assert c["gras"].date_from == datetime.datetime(2004, 10, 22, 0, 0)
     assert c["gras"].date_to == datetime.datetime(2021, 2, 20, 23, 59, 30)
 
@@ -224,7 +224,7 @@ def test_site_coord_history_ssc_set_history(ssc_data):
     
     # Get history data and set history
     c = SiteCoordHistorySsc("gras")  
-    c.set_history(ssc_data["GRAS"])
+    c.set_history([v for v in ssc_data["GRAS"]["pos_vel"].values()])
  
     # Check history
     period = (datetime.datetime(1996, 1, 1, 0, 0), datetime.datetime(1996, 5, 6, 23, 59, 30))
