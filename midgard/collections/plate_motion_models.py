@@ -256,6 +256,7 @@ itrf2008 = PlateMotionModel(
 #    Plate          Abbr  Lat    Lon      w              RMS   Area
 #                         deg N  deg E    deg/Myr        mm/yr
 #    ________________________________________________________________
+#    MORVEL Plates
 #    Amur            am   63.17  −122.82  0.297 ± 0.020  28.1  0.1307
 #    Antarctica      an   65.42  −118.11  0.250 ± 0.008  15.2  1.4327
 #    Arabia          ar   48.88    −8.49  0.559 ± 0.016  47.6  0.1208
@@ -281,6 +282,38 @@ itrf2008 = PlateMotionModel(
 #    Sunda           su   50.06   −95.02  0.337 ± 0.020  32.2  0.2197
 #    Sur             sr  −32.50  −111.32  0.107 ± 0.028  11.0  0.0271
 #    Yangtze         yz   63.03  −116.62  0.334 ± 0.013  36.5  0.0542
+#    Bird's [2003] Plates
+#    Aegean Sea      AS   19.43   122.87  0.124 ± 0.050  13.7  0.0079
+#    Altiplano       AP   −6.58   −83.98  0.488 ± 0.053  16.9  0.0205
+#    Anatolia        AT   40.11    26.66  1.210 ± 0.049  14.0  0.0142
+#    Balmoral Reef   BR  −63.74   142.06  0.490 ± 0.045  44.1  0.0048
+#    Banda Sea       BS   −1.49   121.64  2.475 ± 0.058  33.1  0.0171
+#    Birds Head      BH  −40.00   100.50  0.799 ± 0.089  66.2  0.0129
+#    Burma           BU   −6.13   −78.10  2.229 ± 0.060  40.3  0.0127
+#    Caroline        CL  −72.78    72.05  0.607 ± 0.047  67.3  0.0376
+#    Conway Reef     CR  −20.40   170.53  3.923 ± 0.048  33.9  0.0036
+#    Easter          EA   24.97    67.53 11.334 ± 0.081  44.9  0.0041
+#    Futuna          FT  −16.33   178.07  5.101 ± 0.047  41.9  0.0008
+#    Galapagos       GP    2.53    81.18  5.487 ± 0.063  55.9  0.0004
+#    Juan Fernandez  JZ   34.25    70.74 22.368 ± 0.087  86.8  0.0024
+#    Kermadec        KE   39.99     6.46  2.347 ± 0.048  45.4  0.0124
+#    Manus           MN   −3.67   150.27 51.569 ± 0.061  55.8  0.0002
+#    Maoke           MO   14.25    92.67  0.774 ± 0.049  64.4  0.0028
+#    Mariana         MA   11.05   137.84  1.306 ± 0.070  26.7  0.0104
+#    Molucca Sea     MS    2.15   −56.09  3.566 ± 0.058  20.9  0.0103
+#    New Hebrides    NH    0.57    −6.60  2.469 ± 0.045  84.0  0.0159
+#    Niuafo’ou       NI   −3.29  −174.49  3.314 ± 0.067  86.2  0.0031
+#    North Andes     ND   17.73  −122.68  0.116 ± 0.051   9.6  0.0239
+#    North Bismarck  NB  −45.04   127.64  0.856 ± 0.045  69.0  0.0096
+#    Okhotsk         OK   30.30   −92.28  0.229 ± 0.051  25.0  0.0748
+#    Okinawa         ON   36.12   137.92  2.539 ± 0.050  61.8  0.0080
+#    Panama          PM   31.35  −113.90  0.317 ± 0.055  21.6  0.0067
+#    Shetland        SL   50.71  −143.47  0.268 ± 0.048  22.5  0.0018
+#    Solomon Sea     SS   −2.87   130.62  1.703 ± 0.049  71.9  0.0032
+#    South Bismarck  SB    6.88   −31.89  8.111 ± 0.091  48.3  0.0076
+#    Timor           TI   −4.44   113.50  1.864 ± 0.067  47.8  0.0087
+#    Tonga           TO   25.87     4.48  8.942 ± 0.100 121.8  0.0062
+#    Woodlark        WL    0.10   128.52  1.744 ± 0.049  66.6  0.0112
 # 
 # Note: Conversion from rotation vector (Euler pole) from spherical to cartesian representation is calculated based on:
 #
@@ -308,32 +341,64 @@ nnr_morvel56 = PlateMotionModel(
     name="nnr_morvel56", 
     description="NNR-MORVEL56 plate motion model",
     poles= dict(
-        amur=RotationPole("amur", wx=-0.26156, wy=-0.40555, wz= 0.95410, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Amurian plate"),
-        anta=RotationPole("anta", wx=-0.17639, wy=-0.33021, wz= 0.81844, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Antarctic plate"),
-        arab=RotationPole("arab", wx= 1.30893, wy=-0.19539, wz= 1.51601, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Arabian plate"),
-        aust=RotationPole("aust", wx= 1.49003, wy= 1.16163, wz= 1.26766, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Australian plate"),
-        capr=RotationPole("capr", wx= 1.43757, wy= 0.61288, wz= 1.53251, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Capricorn plate"),
-        carb=RotationPole("carb", wx=-0.03846, wy=-0.84045, wz= 0.59349, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Caribbean plate"),
-        coco=RotationPole("coco", wx=-2.16738, wy=-3.17607, wz= 1.95327, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Cocos plate"),
-        eura=RotationPole("eura", wx=-0.15004, wy=-0.50651, wz= 0.60450, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Eurasian plate"),
-        indi=RotationPole("indi", wx= 1.24706, wy=-0.07169, wz= 1.50832, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Indian plate"),
-        juan=RotationPole("juan", wx= 1.34157, wy= 2.32742, wz=-2.12234, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Juan de Fuca plate"),
-        lwan=RotationPole("lwan", wx= 0.22233, wy=-0.59528, wz= 0.81012, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Lwandle plate"),
-        macq=RotationPole("macq", wx= 2.64169, wy= 0.51589, wz= 3.11714, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Macquarie plate"),
-        nazc=RotationPole("nazc", wx=-0.33251, wy=-1.70109, wz= 1.80935, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Nazca plate"),
-        noam=RotationPole("noam", wx= 0.12193, wy=-0.73972, wz=-0.06361, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="North American plate"),
-        nubi=RotationPole("nubi", wx= 0.26008, wy=-0.65822, wz= 0.77725, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Nubia plate"),
-        pcfc=RotationPole("pcfc", wx=-0.43574, wy= 0.94737, wz=-2.09883, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Pacific plate"),
-        phil=RotationPole("phil", wx= 1.94255, wy=-1.18388, wz=-2.35735, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Philippine Sea plate"),
-        rive=RotationPole("rive", wx=-4.55332, wy=-14.62801,wz= 5.65195, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Rivera plate"),
-        sand=RotationPole("sand", wx= 3.39908, wy=-2.54932, wz=-2.44715, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Sandwich plate"),
-        scot=RotationPole("scot", wx=-0.13505, wy=-0.46636, wz= 0.20131, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Scotia plate"),
-        soam=RotationPole("soam", wx= 0.07499, wy=-0.78168, wz= 0.93420, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="South American plate"),
-        soma=RotationPole("soma", wx=-0.14054, wy=-0.33384, wz=-0.15092, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Somali plate"),
-        sund=RotationPole("sund", wx=-0.06815, wy=-0.77587, wz= 0.93018, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Sunda plate"),
-        sur_=RotationPole("sur_", wx=-0.11812, wy=-0.30264, wz=-0.20697, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Sur plate"),
-        yang=RotationPole("ynag", wx=-0.24434, wy=-0.48751, wz= 1.07163, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Yangtze plate"),
-        
+        # MORVEL PLATES
+        amur=RotationPole("amur", wx=  -0.26156, wy=  -0.40555, wz=   0.95410, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Amurian plate"),
+        anta=RotationPole("anta", wx=  -0.17639, wy=  -0.33021, wz=   0.81844, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Antarctic plate"),
+        arab=RotationPole("arab", wx=   1.30893, wy=  -0.19539, wz=   1.51601, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Arabian plate"),
+        aust=RotationPole("aust", wx=   1.49003, wy=   1.16163, wz=   1.26766, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Australian plate"),
+        capr=RotationPole("capr", wx=   1.43757, wy=   0.61288, wz=   1.53251, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Capricorn plate"),
+        carb=RotationPole("carb", wx=  -0.03846, wy=  -0.84045, wz=   0.59349, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Caribbean plate"),
+        coco=RotationPole("coco", wx=  -2.16738, wy=  -3.17607, wz=   1.95327, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Cocos plate"),
+        eura=RotationPole("eura", wx=  -0.15004, wy=  -0.50651, wz=   0.60450, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Eurasian plate"),
+        indi=RotationPole("indi", wx=   1.24706, wy=  -0.07169, wz=   1.50832, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Indian plate"),
+        juan=RotationPole("juan", wx=   1.34157, wy=   2.32742, wz=  -2.12234, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Juan de Fuca plate"),
+        lwan=RotationPole("lwan", wx=   0.22233, wy=  -0.59528, wz=   0.81012, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Lwandle plate"),
+        macq=RotationPole("macq", wx=   2.64169, wy=   0.51589, wz=   3.11714, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Macquarie plate"),
+        nazc=RotationPole("nazc", wx=  -0.33251, wy=  -1.70109, wz=   1.80935, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Nazca plate"),
+        noam=RotationPole("noam", wx=   0.12193, wy=  -0.73972, wz=  -0.06361, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="North American plate"),
+        nubi=RotationPole("nubi", wx=   0.26008, wy=  -0.65822, wz=   0.77725, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Nubia plate"),
+        pcfc=RotationPole("pcfc", wx=  -0.43574, wy=   0.94737, wz=  -2.09883, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Pacific plate"),
+        phil=RotationPole("phil", wx=   1.94255, wy=  -1.18388, wz=  -2.35735, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Philippine Sea plate"),
+        rive=RotationPole("rive", wx=  -4.55332, wy=  -14.62801,wz=   5.65195, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Rivera plate"),
+        sand=RotationPole("sand", wx=   3.39908, wy=  -2.54932, wz=  -2.44715, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Sandwich plate"),
+        scot=RotationPole("scot", wx=  -0.13505, wy=  -0.46636, wz=   0.20131, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Scotia plate"),
+        soam=RotationPole("soam", wx=   0.07499, wy=  -0.78168, wz=   0.93420, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="South American plate"),
+        soma=RotationPole("soma", wx=  -0.14054, wy=  -0.33384, wz=  -0.15092, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Somali plate"),
+        sund=RotationPole("sund", wx=  -0.06815, wy=  -0.77587, wz=   0.93018, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Sunda plate"),
+        sur_=RotationPole("sur_", wx=  -0.11812, wy=  -0.30264, wz=  -0.20697, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Sur plate"),
+        yang=RotationPole("ynag", wx=  -0.24434, wy=  -0.48751, wz=   1.07163, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Yangtze plate"),
+        # BIRD's [2003] PLATES
+        aegs=RotationPole("aegs", wx=  -0.22848, wy=   0.35358, wz=   0.14850, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Aegean Sea"),
+        altp=RotationPole("altp", wx=   0.18303, wy=  -1.73560, wz=  -0.20131, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Altiplano"),
+        antl=RotationPole("antl", wx=   2.97732, wy=   1.49483, wz=   2.80638, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Anatolia"),
+        blrf=RotationPole("blrf", wx=  -0.61552, wy=   0.47986, wz=  -1.58195, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Balmoral Reef"),
+        bans=RotationPole("bans", wx=  -4.67243, wy=   7.58306, wz=  -0.23168, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Banda Sea"),
+        birh=RotationPole("birh", wx=  -0.40155, wy=   2.16655, wz=  -1.84891, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Birds Head"),
+        burm=RotationPole("burm", wx=   1.64520, wy=  -7.80705, wz=  -0.85688, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Burma"),
+        carl=RotationPole("carl", wx=   0.19937, wy=   0.61542, wz=  -2.08725, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Caroline"),
+        conr=RotationPole("conr", wx= -13.05665, wy=   2.17791, wz=  -4.92281, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Conway Reef"),
+        easr=RotationPole("easr", wx=  14.13701, wy=  34.18038, wz=  17.22447, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Easter"),
+        futu=RotationPole("futu", wx= -17.61278, wy=   0.59351, wz=  -5.16328, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Futuna"),
+        galp=RotationPole("galp", wx=   3.02582, wy=  19.50059, wz=   0.87196, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Galapagos"),
+        jufe=RotationPole("jufe", wx=  21.95550, wy=  62.83565, wz=  45.31975, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Juan Fernandez"),
+        kerm=RotationPole("kerm", wx=   6.43231, wy=   0.72832, wz=   5.42991, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Kermadec"),
+        manu=RotationPole("manu", wx=-160.88127, wy=  91.87673, wz= -11.88332, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Manus"),
+        maok=RotationPole("maok", wx=  -0.12581, wy=   2.69773, wz=   0.68588, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Maoke"),
+        mari=RotationPole("mari", wx=  -3.42056, wy=   3.09722, wz=   0.90113, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Mariana"),
+        molu=RotationPole("molu", wx=   7.15693, wy= -10.64662, wz=   0.48161, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Molucca Sea"),
+        nhbr=RotationPole("nhbr", wx=   8.82906, wy=  -1.02156, wz=   0.08842, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="New Hebrides"),
+        niua=RotationPole("niua", wx= -11.85570, wy=  -1.14366, wz=  -0.68468, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Niuafo'ou"),
+        nand=RotationPole("nand", wx=  -0.21477, wy=  -0.33480, wz=   0.12717, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="North Andes"),
+        nobi=RotationPole("nobi", wx=  -1.32979, wy=   1.72428, wz=  -2.18054, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="North Bismarck"),
+        okho=RotationPole("okho", wx=  -0.02832, wy=  -0.71122, wz=   0.41593, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Okhotsk"),
+        okin=RotationPole("okin", wx=  -5.48008, wy=   4.94816, wz=   5.38807, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Okinawa"),
+        panm=RotationPole("panm", wx=  -0.39485, wy=  -0.89102, wz=   0.59373, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Panama"),
+        shtl=RotationPole("shtl", wx=  -0.49093, wy=  -0.36367, wz=   0.74671, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Shetland"),
+        slms=RotationPole("slms", wx=  -3.98638, wy=   4.64771, wz=  -0.30697, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Solomon Sea"),
+        sobi=RotationPole("sobi", wx=  24.61380, wy= -15.31478, wz=   3.49783, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="South Bismarck"),
+        timo=RotationPole("timo", wx=  -2.66774, wy=   6.13537, wz=  -0.51949, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Timor"),
+        tong=RotationPole("tong", wx=  28.87670, wy=   2.26250, wz=  14.04601, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Tonga"),
+        wdlr=RotationPole("wdlr", wx=  -3.91010, wy=   4.91215, wz=   0.01096, dwx=float("nan"), dwy=float("nan"), dwz=float("nan"), unit="milliarcsecond per year", description="Woodlark"),  
     )
 )
 
