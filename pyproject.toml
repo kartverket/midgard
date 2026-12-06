@@ -39,6 +39,7 @@ dependencies = [
     "pandas",
     "pint>=0.20",
     "pycurl",
+    "rasterio",
     "scipy",
     "statsmodels",
 ]
