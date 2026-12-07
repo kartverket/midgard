@@ -3,9 +3,15 @@
 Description:
 ------------
 
-The site velocity determination is based on an intraplate velocity model (e.g. NKG_RF17vel) and an plate motion model (e.g. ITRF2014, NNR-MORVEL52).
+The site velocity determination is based on an intraplate velocity model (e.g. NKG_RF17vel) and an plate motion model
+(e.g. ITRF2014, NNR-MORVEL52). In case of GEOTIFF file with intraplate velocities is not given, that only plate motion
+model is applied.
 
-The intraplate velocity model is accessed via a GEOTIFF file. The module reads GEOTIFF files (e.g. eur_nkg_nkgrf17vel.tif), which includes 3 bands with rasterdata. Normally with following entries:
+If the tectonic plate name is not given, than the plate name is determined via use of the plate boundary shape file 
+and the given position.
+
+The intraplate velocity model is accessed via a GEOTIFF file. The module reads GEOTIFF files (e.g. 
+eur_nkg_nkgrf17vel.tif), which includes 3 bands with rasterdata. Normally with following entries:
     
     band 1: Grid with east velocities in mm/yr
     band 2: Grid with north velocities in mm/yr
@@ -21,6 +27,7 @@ import numpy as np
 import rasterio
 
 # Midgard imports
+from midgard.collections import enums, plate_motion_models
 from midgard.data.position import PositionDelta
 from midgard.dev import log
 from midgard.math import spatial_interpolation
@@ -30,9 +37,10 @@ from midgard.math.unit import Unit
 
 def site_velocity(
             pos: "Position",
-            plate: str,
-            plate_model: str,
-            file_path: Path,
+            plate: Union[str, None] = None,
+            plate_model: str = "nnr_morvel56",
+            geotiff_path: Union[Path, None] = None,
+            plate_boundary_path: Union[Path, None] = None,
 ) -> "PositionDelta":
     """Determine site velocity 
 
@@ -40,44 +48,114 @@ def site_velocity(
      given site coordinate. 
 
     Args: 
-        pos:          Site coordinates given as Position object with unit meter
-        plate:        Tectonic plate abbreviation
-        plate_model:  Tectonic plate model
-        file_path:    File path of GEOTIFF velocity grid file 
+        pos:                 Site coordinates given as Position object with unit meter
+        plate:               Tectonic plate name given 4-character abbreviation (e.g. eura). If not given, than the 
+                             tectonic plate is determined based tectonic plate boundary file for given position. 
+        plate_model:         Tectonic plate model, which can be 'itrf2008', 'itrf2014', 'itrf2020' and 'nnr_morvel56'
+        geotiff_path:        File path of GEOTIFF velocity grid file, if not given than intraplate velocity is not
+                             applied.
+        plate_boundary_path: File path of tectonic plate boundaries given as shape file (*.shp). At the moment only the
+                             Peter Bird's (PB2002) plate tectonic shapefile is accepted (see under
+                             https://github.com/fraxen/tectonicplates). NOTE: The files PB2002_plates.dbf and 
+                             PB2002_plates.shx has to be located in the same directory as the PB2002_plates.shp file.
           
     Returns:
         Velocities for given site coordinates in meter/year
     """
+        
+    # Determine intraplate velocity
+    if geotiff_path: 
+        # Read velocity model grid and get intraplate velocities
+        with rasterio.open(geotiff_path) as data:
+            ve, vn, vu = _interpolate(
+                            pos,
+                            data,
+            )
+        
+        # Conversion from topocentric to geocentric velocities
+        dvel_intra = PositionDelta(val=[ve, vn, vu], system="enu", ref_pos=pos)
+
+
+    # Initialize PlateMotion object 
+    if plate_model not in plate_motion_models.models():
+        raise ValueError(f"Plate model '{plate_model}' is not defined. Following models can be chosen: {', '.join(models)}")
+
+    if plate: 
+        pm = PlateMotion(plate=plate, model=plate_model.lower())
+
+    else:
+        if not plate_boundary_path:
+            raise ValueError(f"Missing plate boundary shape file. Plate name cannot be determined.")
     
-    # Initialize PlateMotion object
-    pm = PlateMotion(plate=plate, model=plate_model)
-    
-    # Read velocity model grid and get intraplate velocities
-    with rasterio.open(file_path) as data:
-        ve, vn, vu = _interpolate(
-                        pos,
-                        data,
-        )
-     
+        # Plate model is not given, therefore the model will be determined based on given position
+        plate = _get_plate_name(pos, plate_boundary_path)
+        pm = PlateMotion(plate=plate, model=plate_model.lower())
+             
     # Get tectonic plate motion velocity
     v_plate = pm.get_velocity(pos.val, system="trs")
-    
-    # Conversion from topocentric to geocentric velocities
-    dvel_intra = PositionDelta(val=[ve, vn, vu], system="enu", ref_pos=pos)
-    
+        
     # Add tectonic plate motion velocity to intraplate velocity
-    v_xyz = np.array([dvel_intra.trs.x, dvel_intra.trs.y, dvel_intra.trs.z]) + v_plate
+    if geotiff_path:
+        v_xyz = np.array([dvel_intra.trs.x, dvel_intra.trs.y, dvel_intra.trs.z]) + v_plate
+        log.debug(f"Site position and velocity: "
+                  f"\n  xyz: {pos.trs.x:15.6f} {pos.trs.y:15.6f} {pos.trs.z:15.6f}"
+                  f"\n  vx, vy, vz (intraplate):   {dvel_intra.trs.x:9.6f} {dvel_intra.trs.y:9.6f} {dvel_intra.trs.z:9.6f}"
+                  f"\n  vx, vy, vz (plate motion): {v_plate[0]:9.6f} {v_plate[1]:9.6f} {v_plate[2]:9.6f}"
+                  f"\n  vx, vy, vz (total):        {v_xyz[0]:9.6f} {v_xyz[1]:9.6f} {v_xyz[2]:9.6f}")
+    else:
+        v_xyz = v_plate
+        log.debug(f"Site position and velocity: "
+                  f"\n  xyz: {pos.trs.x:15.6f} {pos.trs.y:15.6f} {pos.trs.z:15.6f}"
+                  f"\n  vx, vy, vz (plate motion): {v_plate[0]:9.6f} {v_plate[1]:9.6f} {v_plate[2]:9.6f}")
+    
     dvel = PositionDelta(val=v_xyz, system="trs", ref_pos=pos)
-
-    log.debug(f"Site position and velocity: "
-              f"\n  xyz: {pos.trs.x:15.6f} {pos.trs.y:15.6f} {pos.trs.z:15.6f}"
-              f"\n  vx, vy, vz (intraplate):   {dvel_intra.trs.x:9.6f} {dvel_intra.trs.y:9.6f} {dvel_intra.trs.z:9.6f}"
-              f"\n  vx, vy, vz (plate motion): {v_plate[0]:9.6f} {v_plate[1]:9.6f} {v_plate[2]:9.6f}"
-              f"\n  vx, vy, vz (total):        {v_xyz[0]:9.6f} {v_xyz[1]:9.6f} {v_xyz[2]:9.6f}")
-  
+ 
     return dvel
 
 
+#
+# AUXILIARY FUNCTIONS
+#
+def _get_plate_name(pos: "Position", plate_boundary_path: Path) -> str:
+    """Get tectonic plate name for given position by using tectonic plate boundary polygons
+
+    Args:
+        pos:                 Site coordinates given as Position object with unit meter
+        plate_boundary_path: File path of tectonic plate boundaries given as shape file.
+
+    Returns:
+        4-character tectonic plate name (e.g. eura) in lowercase
+    """
+
+    import geopandas as gpd
+    from shapely.geometry import Point
+
+    # Load the plates shapefile from your extracted folder
+    plates = gpd.read_file(plate_boundary_path)
+
+    # Find which (tectonic plate boundary) polygon contains the point
+    point = Point(pos.llh.lon * Unit.rad2deg, pos.llh.lat * Unit.rad2deg)
+    match = plates[plates.contains(point)]
+
+    if match.empty:
+        raise ValueError(f"No tectonic plate boundary polygon found for position (LAT: "
+                         f"{pos.llh.lat * Unit.rad2deg:.5f}, LON: {pos.llh.lon * Unit.rad2deg:.5f}) in shape file "
+                         f"{plate_boundary_path}.")
+    
+    plate_name_2char = match["Code"].iloc[0].lower() + "_"
+    if enums.has_value("two_char_2_four_char_plate_tectonic_name", plate_name_2char):
+        plate_name = enums.get_value("two_char_2_four_char_plate_tectonic_name", plate_name_2char).value
+    
+    else:
+       raise ValueError(f"Tectonic plate abbreviation '{plate_name}' is not defined in Midgard enumeration "
+                        f"'two_char_2_four_char_plate_tectonic_name'.")
+                        
+    log.info(f"Plate name is '{plate_name}' for position (LAT: {pos.llh.lat * Unit.rad2deg:.5f}, LON: "
+             f"{pos.llh.lon * Unit.rad2deg:.5f}) based on plate boundary shape file {plate_boundary_path}.")
+                        
+    return plate_name
+    
+    
 def _get_xy_of_grid(data: rasterio.io.DatasetReader) -> Tuple[np.ndarray, np.ndarray]:
     """Get x and y coordinates of grid points
     
@@ -102,7 +180,7 @@ def _interpolate(
     """Interpolate in East, North and Up velocities from GEOTIFF bands
 
     Args:
-        pos:        Postion object
+        pos:        Site coordinates given as Position object with unit meter
         data:       GEOTIFF velocity model grid data
 
     Returns:

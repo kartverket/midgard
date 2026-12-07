@@ -32,6 +32,7 @@ keywords = ["geodesy utilities"]
 dependencies = [
     "colorama",
     "dataclasses",
+    "geopandas",
     "h5py",
     "importlib_resources",
     "matplotlib",
@@ -41,6 +42,7 @@ dependencies = [
     "pycurl",
     "rasterio",
     "scipy",
+    "shapely",
     "statsmodels",
 ]
 
