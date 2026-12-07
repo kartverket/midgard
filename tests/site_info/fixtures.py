@@ -987,12 +987,12 @@ def ssc_data():
     """
     data = dict()
     
-    data["GRAS"] = {'site_num': '10002',
-         'antenna_num': 'M006',
+    data["GRAS"] = {
+         'domes': '1002M006',
          'name': 'GRAS',
          'tech': 'GPS',
-         'antenna_id': 'GRAS',
-         'soln': 4,
+         'site_id': 'GRAS',
+         'soln': 4,       
          'pos_vel': {1: {'STAX': 4581690.826,
            'STAY': 556114.926,
            'STAZ': 4389360.845,
@@ -1054,11 +1054,11 @@ def ssc_data():
            'sigma_VY': 0.0001,
            'sigma_VZ': 0.0001}}}
 
-    data["BORR"] = {'site_num': '13480',
-         'antenna_num': 'M001',
+    data["BORR"] = {
+         'domes': '13480M001',
          'name': 'BORR',
          'tech': 'GPS',
-         'antenna_id': 'BORR',
+         'site_id': 'BORR',
          'soln': 3,
          'pos_vel': {1: {'STAX': 4899519.031,
            'STAY': -7115.451,
