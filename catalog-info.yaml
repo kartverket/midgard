@@ -9,3 +9,4 @@ spec:
   type: "library"
   lifecycle: "production"
   owner: "geodesi"
+  system: "midgard"
