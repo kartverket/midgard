@@ -20,7 +20,7 @@ eur_nkg_nkgrf17vel.tif), which includes 3 bands with rasterdata. Normally with f
 
 # Standard library imports
 from pathlib import Path
-from typing import Tuple
+from typing import Tuple, Union
 
 # Third party imports
 import numpy as np
