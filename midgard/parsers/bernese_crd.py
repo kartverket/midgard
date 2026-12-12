@@ -137,8 +137,6 @@ class BerneseCrdParser(LineParser):
         
                     self.meta["ref_frame"] = words[0]
                     self.meta["ref_epoch"] =  f"{words[1]}T{words[2]}"
-                    #break
-
 
                 # Determine length of station names
                 if "ref_frame" in self.meta.keys(): # Guarantee, that header information is read
