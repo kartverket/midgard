@@ -141,8 +141,8 @@ class BerneseCrdParser(LineParser):
                 # Determine length of station names
                 if "ref_frame" in self.meta.keys(): # Guarantee, that header information is read
                     digits = tuple("0123456789")
-                    if line.startswith(digits):
-                        station_name = line.split()[1]
+                    if line.strip().startswith(digits):
+                        station_name = line.split()[1].strip()
                         ninechar_id = True if len(station_name) == 9 else False
                         break
 
