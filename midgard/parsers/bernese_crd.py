@@ -12,8 +12,8 @@ Description:
 
 Reads data from files in Bernese v5.2 CRD format.
 
-The parser can also read a modified CRD file, where 9-char station identifiers are used instead of 4-char station
-identifiers. In this case argument 'ninechar_id' has to be set to True.
+The parser can also read a modified CRD file, where 9-character (e.g. TRO100NOR) station identifiers are used instead
+of 4-character (e.g. TRO1) station identifiers.
 
 """
 # Standard library imports
@@ -61,23 +61,6 @@ class BerneseCrdParser(LineParser):
 
     """
 
-    def __init__(
-        self,
-        *args: Tuple[Any],
-        ninechar_id: bool = False,
-        **kwargs: Dict[Any, Any],
-    ) -> None:
-        """Initialize Bernese CRD parser
-        
-        Args:
-            args:        Parameters without keyword.
-            ninechar_id: Use of 9-char station identifier instead of 4-char station identifier
-            kwargs:      Keyword arguments.
-        """
-        super().__init__(*args, **kwargs)
-        self.ninechar_id = ninechar_id
-
-
     def setup_parser(self) -> Dict[str, Any]:
         """Set up information needed for the parser
 
@@ -87,7 +70,7 @@ class BerneseCrdParser(LineParser):
             Dict:  Parameters needed by np.genfromtxt to parse the input file.
         """
 
-        # Parse header 
+        # Parse header and station identifier information
         #
         # ----+----1----+----2----+----3----+----4----+----5----+----6----+----7----+----8--
         # 20216 Week solution coordinates and sinex                        23-OCT-18 07:05
@@ -96,9 +79,10 @@ class BerneseCrdParser(LineParser):
         #
         # NUM  STATION NAME           X (M)          Y (M)          Z (M)     FLAG     SYSTEM
         #
-        self._parse_header()
+        #   1  0ABI00SWE         2233557.47676   761080.39008  5906186.08412    A      G
+        ninechar_id = self._parse_header_station_identifier()
 
-        if self.ninechar_id:
+        if ninechar_id:
 
             # Parse data
             # 
@@ -137,8 +121,12 @@ class BerneseCrdParser(LineParser):
             )
 
 
-    def _parse_header(self) -> None:
-        """Parse header
+    def _parse_header_station_identifier(self) -> bool:
+        """Parse header and station identifier information (4-character or 9-character station identifier)
+
+        Returns:
+            Boolean indicating if the 9-character station identifier (e.g. TRO100NOR) is used instead of the
+            4-character station name
         """
         with files.open(self.file_path, mode="rt", encoding=self.file_encoding) as fid:
             
@@ -149,7 +137,16 @@ class BerneseCrdParser(LineParser):
         
                     self.meta["ref_frame"] = words[0]
                     self.meta["ref_epoch"] =  f"{words[1]}T{words[2]}"
-                    break
+
+                # Determine length of station names
+                if "ref_frame" in self.meta.keys(): # Guarantee, that header information is read
+                    digits = tuple("0123456789")
+                    if line.startswith(digits):
+                        station_name = line.split()[1]
+                        ninechar_id = True if len(station_name) == 9 else False
+                        break
+
+        return ninechar_id
 
     #
     # SETUP POSTPROCESSORS
