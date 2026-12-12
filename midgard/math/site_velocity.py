@@ -62,19 +62,23 @@ def site_velocity(
     Returns:
         Velocities for given site coordinates in meter/year
     """
+    dvel_intra = None
         
     # Determine intraplate velocity
     if geotiff_path: 
-        # Read velocity model grid and get intraplate velocities
-        with rasterio.open(geotiff_path) as data:
-            ve, vn, vu = _interpolate(
-                            pos,
-                            data,
-            )
-        
-        # Conversion from topocentric to geocentric velocities
-        dvel_intra = PositionDelta(val=[ve, vn, vu], system="enu", ref_pos=pos)
-
+    
+        try:
+            # Read velocity model grid and get intraplate velocities
+            with rasterio.open(geotiff_path) as data:
+                ve, vn, vu = _interpolate(
+                                pos,
+                                data,
+                )
+            
+            # Conversion from topocentric to geocentric velocities
+            dvel_intra = PositionDelta(val=[ve, vn, vu], system="enu", ref_pos=pos)
+        except:
+            log.warn("Intraplate velocity model is not applied, because grid boundary is exceeded for given position.")
 
     # Initialize PlateMotion object 
     if plate_model not in plate_motion_models.models():
@@ -95,7 +99,7 @@ def site_velocity(
     v_plate = pm.get_velocity(pos.val, system="trs")
         
     # Add tectonic plate motion velocity to intraplate velocity
-    if geotiff_path:
+    if geotiff_path and dvel_intra is not None:
         v_xyz = np.array([dvel_intra.trs.x, dvel_intra.trs.y, dvel_intra.trs.z]) + v_plate
         log.debug(f"Site position and velocity: "
                   f"\n  xyz: {pos.trs.x:15.6f} {pos.trs.y:15.6f} {pos.trs.z:15.6f}"
