@@ -231,14 +231,15 @@ itrf2008 = PlateMotionModel(
         arab=RotationPole("arab", wx= 1.202, wy=-0.054, wz= 1.485, dwx=0.082, dwy=0.100, dwz=0.063, unit="milliarcsecond per year", description="Arabian plate"),
         aust=RotationPole("aust", wx= 1.504, wy= 1.172, wz= 1.228, dwx=0.007, dwy=0.007, dwz=0.007, unit="milliarcsecond per year", description="Australian plate"),
         carb=RotationPole("carb", wx= 0.049, wy=-1.088, wz= 0.664, dwx=0.201, dwy=0.417, dwz=0.146, unit="milliarcsecond per year", description="Caribbean plate"),
-        eura=RotationPole("eura", wx=-0.083, wy=-0.534, wz= 0.775, dwx=0.008, dwy=0.007, dwz=0.008, unit="milliarcsecond per year", description="Eurasian plate"),
+        eura=RotationPole("eura", wx=-0.083, wy=-0.534, wz= 0.750, dwx=0.008, dwy=0.007, dwz=0.008, unit="milliarcsecond per year", description="Eurasian plate"),
         indi=RotationPole("indi", wx= 1.232, wy= 0.303, wz= 1.540, dwx=0.031, dwy=0.128, dwz=0.030, unit="milliarcsecond per year", description="Indian plate"),
-        nazc=RotationPole("nazc", wx=-0.333, wy=-1.551, wz= 1.625, dwx=0.011, dwy=0.029, dwz=0.013, unit="milliarcsecond per year", description="Nazca plate"),
+        nazc=RotationPole("nazc", wx=-0.330, wy=-1.551, wz= 1.625, dwx=0.011, dwy=0.029, dwz=0.013, unit="milliarcsecond per year", description="Nazca plate"),
         noam=RotationPole("noam", wx= 0.035, wy=-0.662, wz=-0.100, dwx=0.008, dwy=0.009, dwz=0.008, unit="milliarcsecond per year", description="North American plate"),
         nubi=RotationPole("nubi", wx= 0.095, wy=-0.598, wz= 0.723, dwx=0.009, dwy=0.007, dwz=0.009, unit="milliarcsecond per year", description="Nubia plate"),
         pcfc=RotationPole("pcfc", wx=-0.411, wy= 1.036, wz=-2.166, dwx=0.007, dwy=0.007, dwz=0.009, unit="milliarcsecond per year", description="Pacific plate"),
         soam=RotationPole("soam", wx=-0.243, wy=-0.311, wz=-0.154, dwx=0.009, dwy=0.010, dwz=0.009, unit="milliarcsecond per year", description="South American plate"),
         soma=RotationPole("soma", wx=-0.080, wy=-0.745, wz= 0.897, dwx=0.028, dwy=0.030, dwz=0.012, unit="milliarcsecond per year", description="Somali plate"),
+        sund=RotationPole("sund", wx= 0.047, wy=-1.000, wz= 0.975, dwx=0.381, dwy=1.570, dwz=0.045, unit="milliarcsecond per year", description="Sundaland plate"),
     )
 )
 
