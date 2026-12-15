@@ -8,4 +8,5 @@ metadata:
 spec:
   type: "library"
   lifecycle: "production"
-  owner: "global_geodesi"
+  owner: "geodesi"
+  system: "midgard"

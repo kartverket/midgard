@@ -284,26 +284,22 @@ class SiteCoordSinex(SiteInfoBase):
         ])
 
     @property
-    def ref_epoch(self) -> "UtcTime":
+    def ref_epoch(self) -> datetime:
         """ Get reference epoch of site coordinate
 
         Returns:
             Reference epoch of site coordinate
         """
-        return Time(
-                    val=self._info["STAX"]["ref_epoch"],
-                    scale="utc",
-                    fmt="datetime",
-        )
+        return self._info["STAX"]["ref_epoch"]
 
     @property
     def system(self) -> str:
         """ Get reference system from site information attribute
 
         Returns:
-            Reference system
+            Reference system in lowercase
         """
-        return self._info["STAX"]["ref_system"] if "ref_system" in self._info["STAX"] else None
+        return self._info["STAX"]["ref_system"].lower() if "ref_system" in self._info["STAX"] else None
 
     @property
     def vel(self) -> np.ndarray:
@@ -497,37 +493,37 @@ class SiteCoordHistorySsc(SiteInfoHistoryBase):
         {'site_num': '10001', 'antenna_num': 'M007', 'name': 'SMNE', 'tech': 'GPS', 'antenna_id': 'SMNE', 'soln': 5,
          'pos_vel': {1: {'STAX': 4201791.972, 'STAY': 177945.561, 'STAZ': 4779286.951,
                          'sigma_X': 0.001, 'sigma_Y': 0.001, 'sigma_Z': 0.001, 
-                         'ref_epoch': datetime.datetime(2010, 1, 1, 0, 0), 
-                         'start': datetime.datetime(2000, 11, 17, 0, 0), 
-                         'end': datetime.datetime(2008, 4, 27, 23, 59, 30), 
+                         'ref_epoch': '2010-01-01T00:00:00'), 
+                         'start': '2000-11-17T00:00:00', 
+                         'end': '2008-04-27T23:59:30', 
                          'VELX': -0.013, 'VELY': 0.0175, 'VELZ': 0.0106, 
                          'sigma_VX': 0.0001, 'sigma_VY': 0.0001, 'sigma_VZ': 0.0001},
                      2: {'STAX': 4201791.982, 'STAY': 177945.564, 'STAZ': 4779286.96, 
                          'sigma_X': 0.001, 'sigma_Y': 0.001, 'sigma_Z': 0.001, 
-                         'ref_epoch': datetime.datetime(2010, 1, 1, 0, 0), 
-                         'start': datetime.datetime(2008, 4, 29, 0, 0), 
-                         'end': datetime.datetime(2009, 3, 10, 23, 59, 30), 
+                         'ref_epoch': '2010-01-01T00:00:00', 
+                         'start': '2008-04-29T00:00:00',
+                         'end': '2009-03-10T23:59:30', 
                          'VELX': -0.013, 'VELY': 0.0175, 'VELZ': 0.0106, 
                          'sigma_VX': 0.0001, 'sigma_VY': 0.0001, 'sigma_VZ': 0.0001},
                      3: {'STAX': 4201791.988, 'STAY': 177945.558, 'STAZ': 4779286.96, 
                          'sigma_X': 0.001, 'sigma_Y': 0.001, 'sigma_Z': 0.001, 
-                         'ref_epoch': datetime.datetime(2010, 1, 1, 0, 0), 
-                         'start': datetime.datetime(2009, 3, 12, 0, 0), 
+                         'ref_epoch': '2010-01-01T00:00:00', 
+                         'start': '2009-03-12T00:00:00', 
                          'end': datetime.datetime(2011, 4, 30, 23, 59, 30), 
                          'VELX': -0.013, 'VELY': 0.0175, 'VELZ': 0.0106, 
                          'sigma_VX': 0.0001, 'sigma_VY': 0.0001, 'sigma_VZ': 0.0001}, 
                      4: {'STAX': 4201791.977, 'STAY': 177945.564, 'STAZ': 4779286.955, 
                          'sigma_X': 0.001, 'sigma_Y': 0.001, 'sigma_Z': 0.001, 
-                         'ref_epoch': datetime.datetime(2010, 1, 1, 0, 0), 
-                         'start': datetime.datetime(2011, 5, 8, 0, 0), 
-                         'end': datetime.datetime(2015, 9, 29, 23, 59, 30), 
+                         'ref_epoch': '2010-01-01T00:00:00', 
+                         'start': '2011-05-08T00:00:00', 
+                         'end': '2015-09-29T23:59:30', 
                          'VELX': -0.013, 'VELY': 0.0175, 'VELZ': 0.0106, 
                          'sigma_VX': 0.0001, 'sigma_VY': 0.0001, 'sigma_VZ': 0.0001}, 
                      5: {'STAX': 4201791.978, 'STAY': 177945.564, 'STAZ': 4779286.955, 
                          'sigma_X': 0.001, 'sigma_Y': 0.001, 'sigma_Z': 0.001, 
-                         'ref_epoch': datetime.datetime(2010, 1, 1, 0, 0), 
-                         'start': datetime.datetime(2015, 10, 1, 0, 0), 
-                         'end': datetime.datetime(2021, 2, 20, 23, 59, 30), 
+                         'ref_epoch': '2010-01-01T00:00:00', 
+                         'start': '2015-10-01T01:00:00', 
+                         'end': '2021-02-20T23:59:30', 
                          'VELX': -0.013, 'VELY': 0.0175, 'VELZ': 0.0106, 
                          'sigma_VX': 0.0001, 'sigma_VY': 0.0001, 'sigma_VZ': 0.0001}
                     }
@@ -548,51 +544,57 @@ class SiteCoordHistorySsc(SiteInfoHistoryBase):
         
         Example 'raw_info':
 
-        {'site_num': '10001', 'antenna_num': 'M007', 'name': 'SMNE', 'tech': 'GPS', 'antenna_id': 'SMNE', 'soln': 5,
-         'pos_vel': {1: {'STAX': 4201791.972, 'STAY': 177945.561, 'STAZ': 4779286.951,
-                         'sigma_X': 0.001, 'sigma_Y': 0.001, 'sigma_Z': 0.001, 
-                         'ref_epoch': datetime.datetime(2010, 1, 1, 0, 0), 
-                         'start': datetime.datetime(2000, 11, 17, 0, 0), 
-                         'end': datetime.datetime(2008, 4, 27, 23, 59, 30), 
-                         'VELX': -0.013, 'VELY': 0.0175, 'VELZ': 0.0106, 
-                         'sigma_VX': 0.0001, 'sigma_VY': 0.0001, 'sigma_VZ': 0.0001},
-                     2: {'STAX': 4201791.982, 'STAY': 177945.564, 'STAZ': 4779286.96, 
-                         'sigma_X': 0.001, 'sigma_Y': 0.001, 'sigma_Z': 0.001, 
-                         'ref_epoch': datetime.datetime(2010, 1, 1, 0, 0), 
-                         'start': datetime.datetime(2008, 4, 29, 0, 0), 
-                         'end': datetime.datetime(2009, 3, 10, 23, 59, 30), 
-                         'VELX': -0.013, 'VELY': 0.0175, 'VELZ': 0.0106, 
-                         'sigma_VX': 0.0001, 'sigma_VY': 0.0001, 'sigma_VZ': 0.0001},
-                     3: {'STAX': 4201791.988, 'STAY': 177945.558, 'STAZ': 4779286.96, 
-                         'sigma_X': 0.001, 'sigma_Y': 0.001, 'sigma_Z': 0.001, 
-                         'ref_epoch': datetime.datetime(2010, 1, 1, 0, 0), 
-                         'start': datetime.datetime(2009, 3, 12, 0, 0), 
-                         'end': datetime.datetime(2011, 4, 30, 23, 59, 30), 
-                         'VELX': -0.013, 'VELY': 0.0175, 'VELZ': 0.0106, 
-                         'sigma_VX': 0.0001, 'sigma_VY': 0.0001, 'sigma_VZ': 0.0001}, 
-                     4: {'STAX': 4201791.977, 'STAY': 177945.564, 'STAZ': 4779286.955, 
-                         'sigma_X': 0.001, 'sigma_Y': 0.001, 'sigma_Z': 0.001, 
-                         'ref_epoch': datetime.datetime(2010, 1, 1, 0, 0), 
-                         'start': datetime.datetime(2011, 5, 8, 0, 0), 
-                         'end': datetime.datetime(2015, 9, 29, 23, 59, 30), 
-                         'VELX': -0.013, 'VELY': 0.0175, 'VELZ': 0.0106, 
-                         'sigma_VX': 0.0001, 'sigma_VY': 0.0001, 'sigma_VZ': 0.0001}, 
-                     5: {'STAX': 4201791.978, 'STAY': 177945.564, 'STAZ': 4779286.955, 
-                         'sigma_X': 0.001, 'sigma_Y': 0.001, 'sigma_Z': 0.001, 
-                         'ref_epoch': datetime.datetime(2010, 1, 1, 0, 0), 
-                         'start': datetime.datetime(2015, 10, 1, 0, 0), 
-                         'end': datetime.datetime(2021, 2, 20, 23, 59, 30), 
-                         'VELX': -0.013, 'VELY': 0.0175, 'VELZ': 0.0106, 
-                         'sigma_VX': 0.0001, 'sigma_VY': 0.0001, 'sigma_VZ': 0.0001}
-                    }
-        }
+            [
+               {'STAX': 4331296.92403,
+                'STAY': 567556.05657,
+                'STAZ': 4633134.04694,
+                'sigma_X': 0.00011,
+                'sigma_Y': 4e-05,
+                'sigma_Z': 0.00011,
+                'ref_epoch': '2015-01-01T00:00:00',
+                'start': '1996-01-01T00:00:00',
+                'end': '1998-11-05T23:59:30',
+                'ref_system': 'euref89',
+                'VELX': -0.0138,
+                'VELY': 0.01808,
+                'VELZ': 0.01164,
+                'sigma_VX': 1e-05,
+                'sigma_VY': 1e-05,
+                'sigma_VZ': 1e-05,
+                'sigma_x': np.float64(0.00011),
+                'sigma_y': np.float64(4e-05),
+                'sigma_z': np.float64(0.00011)},
+               {'STAX': 4331296.93,
+                'STAY': 567556.05804,
+                'STAZ': 4633134.05166,
+                'sigma_X': 4e-05,
+                'sigma_Y': 2e-05,
+                'sigma_Z': 4e-05,
+                'ref_epoch': '2015-01-01T00:00:00',
+                'start': '1998-11-07T00:00:00',
+                'end': '2025-03-01T23:59:30',
+                'ref_system': 'euref89',
+                'VELX': -0.0138,
+                'VELY': 0.01808,
+                'VELZ': 0.01164,
+                'sigma_VX': 1e-05,
+                'sigma_VY': 1e-05,
+                'sigma_VZ': 1e-05,
+                'sigma_x': np.float64(4e-05),
+                'sigma_y': np.float64(2e-05),
+                'sigma_z': np.float64(4e-05)}
+            ]
+
         
         Args:
             raw_info: dictionary with station information from ssc file
         
         Attribute history attribute is set.
         """
-        self.history = self._create_history(raw_info)
+        # Convert raw_info to correct data structure
+        raw_info_converted = { "pos_vel": { k+1: v for k, v in enumerate(raw_info) }}
+        
+        self.history = self._create_history(raw_info_converted)
 
 
 class SiteCoordSsc(SiteInfoBase):
@@ -615,7 +617,7 @@ class SiteCoordSsc(SiteInfoBase):
             Site coordinate starting date
         """
         if self._info["start"]:
-            return self._info["start"]
+            return datetime.fromisoformat(self._info["start"])
         else:
             return datetime.min
 
@@ -627,7 +629,7 @@ class SiteCoordSsc(SiteInfoBase):
             Site coordinate ending date
         """
         if self._info["end"]:
-            return self._info["end"]
+            return datetime.fromisoformat(self._info["end"])
         else:
             return datetime.max
 
@@ -661,26 +663,26 @@ class SiteCoordSsc(SiteInfoBase):
         ])
 
     @property
-    def ref_epoch(self) -> "UtcTime":
+    def ref_epoch(self) -> datetime:
         """ Get reference epoch of site coordinate
 
         Returns:
             Reference epoch of site coordinate
         """
         return Time(
-                    val=self._info["ref_epoch"],
+                    val=datetime.fromisoformat(self._info["ref_epoch"]),
                     scale="utc",
                     fmt="datetime",
-        )
+        ).datetime
         
     @property
     def system(self) -> str:
         """ Get reference system from site information attribute
 
         Returns:
-            Reference system
+            Reference system in lowercase
         """
-        return self._info["ref_system"] if "ref_system" in self._info else None
+        return self._info["ref_system"].lower() if "ref_system" in self._info else None
 
     @property
     def vel(self) -> np.ndarray:
@@ -730,7 +732,7 @@ class SiteCoordSsc(SiteInfoBase):
         Args:
             date_from: Site coordinate starting date
         """
-        self._info["start"] = date_from
+        self._info["start"] = date_from.isoformat()
 
 
     def set_date_to(self, date_to: datetime) -> None:
@@ -739,7 +741,7 @@ class SiteCoordSsc(SiteInfoBase):
         Args:
             date_to: Site coordinate ending date
         """
-        self._info["end"] = date_to
+        self._info["end"] = date_to.isoformat()
 
 
     def set_system(self, system: str) -> None:
@@ -779,7 +781,7 @@ class SiteCoordSsc(SiteInfoBase):
         Args:
             ref_epoch: Reference epoch of site coordinate
         """
-        self._info["ref_epoch"] = ref_epoch
+        self._info["ref_epoch"] = ref_epoch.isoformat()
 
 
     def set_vel(self, vel: Union[List[float], np.ndarray]) -> None:

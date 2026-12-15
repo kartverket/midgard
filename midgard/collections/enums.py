@@ -409,6 +409,79 @@ class GnssIdToReferenceSystem(str, enum.Enum):
     R = "pz_90"
 
 
+@register_enum("two_char_2_four_char_plate_tectonic_name")
+class TwoChar2FourCharPlateTectonicName(str, enum.Enum):
+    """Conversion from 2-character plate tectonic name to 4-character names
+    
+    The 2-character plate tectonic names are based on following paper:
+    
+        Bird, P. (2003), An updated digital model of plate boundaries, Geochem. Geophys. Geosyst., 4, 1027, 
+        doi:10.1029/2001GC000252, 3. 
+        
+    The 4-character plate tectonic names are partly based on the paper:
+    
+        Altamimi, Z., Métivier, L., Rebischung, P., Collilieux, X., Chanard, K., & Barnéoud, J. (2023). ITRF2020 plate
+        motion model. Geophysical Research Letters, 50, e2023GL106373. https://doi.org/10.1029/2023GL106373
+        
+    and the other 4-charactre names are self-invented.
+    
+    Note: Underscore for all 2-character plate names are used, because 'as' and 'in' are official Python variables
+          and can not be used here.
+    """
+    as_ = "aegs"  # Aegean Sea      
+    af_ = "nubi"  # Africa/Nubia  
+    ap_ = "altp"  # Altiplano  
+    am_ = "amur"  # Amur    
+    at_ = "antl"  # Anatolia  
+    an_ = "anta"  # Antarctica      
+    ar_ = "arab"  # Arabia    
+    au_ = "aust"  # Australia (+ Capricorn and Macquarie)  
+    br_ = "blrf"  # Balmoral Reef   
+    bs_ = "bans"  # Banda Sea     
+    bh_ = "birh"  # Birds Head      
+    bu_ = "burm"  # Burma    
+    ca_ = "carb"  # Caribbean  
+    cl_ = "carl"  # Caroline   
+    co_ = "coco"  # Cocos    
+    cr_ = "conr"  # Conway Reef     
+    ea_ = "easr"  # Easter   
+    eu_ = "eura"  # Eurasia  
+    ft_ = "futu"  # Futuna   
+    gp_ = "galp"  # Galapagos
+    in_ = "indi"  # India    
+    jz_ = "jufe"  # Juan Fernandez  
+    jf_ = "juan"  # Juan de Fuca 
+    ke_ = "kerm"  # Kermadec   
+    mn_ = "manu"  # Manus      
+    mo_ = "maok"  # Maoke      
+    ma_ = "mari"  # Mariana    
+    ms_ = "molu"  # Molucca Sea     
+    nz_ = "nazc"  # Nazca     
+    nh_ = "nhbr"  # New Hebrides    
+    ni_ = "niua"  # Niuafo'ou  
+    na_ = "noam"  # North America   
+    nd_ = "nand"  # North Andes  
+    nb_ = "nobi"  # North Bismarck  
+    ok_ = "okho"  # Okhotsk 
+    on_ = "okin"  # Okinawa 
+    pa_ = "pcfc"  # Pacific 
+    pm_ = "panm"  # Panama 
+    ps_ = "phil"  # Philippine Sea  
+    ri_ = "rive"  # Rivera
+    sw_ = "sand"  # Sandwich
+    sc_ = "scot"  # Scotia
+    sl_ = "shtl"  # Shetland
+    ss_ = "slms"  # Solomon Sea  
+    so_ = "soma"  # Somalia (+ Lwandle)
+    sa_ = "soam"  # South America (+ Sur) 
+    sb_ = "sobi"  # South Bismarck  
+    su_ = "sund"  # Sunda
+    ti_ = "timo"  # Timor
+    to_ = "tong"  # Tonga
+    wl_ = "wdlr"  # Woodlark
+    ya_ = "yang"  # Yangtze
+    
+
 ## Reference system name to EPSG code
 #
 #  References: http://epsg.io
@@ -417,21 +490,32 @@ class GnssIdToReferenceSystem(str, enum.Enum):
 class RefSysNameToEpsg(str, enum.Enum):
     """Reference system name to EPSG code"""
 
+    igs05 = 4896   # IGS05/EPSG9010 is not implemented in pyproj. ITRF2005 should be used instead.
     igs08 = 5332   # IGS08/EPSG6934 is not implemented in pyproj. ITRF2008 should be used instead.
     igs14 = 7789   # IGS14/EPSG8227 is not implemented in pyproj. ITRF2014 should be used instead.
+    igb14 = 7789   # IGb14/EPSG9379 is not implemented in pyproj. ITRF2014 should be used instead.
+    igs20 = 9988   # IGS20/EPSG10177 is not implemented in pyproj. ITRF2020 should be used instead.
+    igb20 = 9988   # IGb20/EPSG10184 is not implemented in pyproj. ITRF2020 should be used instead.
+    igc20 = 9988   # IGc20 not implemented in pyproj. ITRF2020 should be used instead.
     itrf2008 = 5332
     itrf2014 = 7789
+    itrf2020 = 9988
     etrs89 = 4936
+    etrs89_dnk = 10890
     euref89 = 4936  # EUREF89 is the same as ETRS89.
+    euref_fin = 10688
+    sweref99 = 4378
     
 # Examples
 
 # from midgard.collections import enums
 # enums.get_value("gnss_freq_G", "L1")
+# enums.get_value("gnss_freq_G", "L1").value
 # enums.get_value("gnss_freq_G", "L1") + 1
 
 # enums.get_enum("gnss_freq_G")
 # enums.get_enum("gnss_freq_G").L1
+# enums.get_enum("gnss_freq_G").L1.value
 # enums.get_enum("gnss_freq_G").L1 + 1
 
 # enums.gnss_freq_G.L1

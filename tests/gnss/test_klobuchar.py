@@ -1,7 +1,7 @@
-"""Tests for the math.klobuchar-module
+"""Tests for the gnss.klobuchar-module
 
 """
-from midgard.ionosphere import klobuchar
+from midgard.gnss.klobuchar import klobuchar
 
 
 def test_klobuchar():
@@ -38,7 +38,7 @@ def test_klobuchar():
     # freq = 1575420000.0
     # -gLAB validation test
 
-    delay, _ = klobuchar.klobuchar(t, ion_coeffs, rec_pos, az, el, freq_l1, freq)
+    delay, _ = klobuchar(t, ion_coeffs, rec_pos, az, el, freq_l1, freq)
     # expected: delay = 23.784 m
     expected = 23.784
 

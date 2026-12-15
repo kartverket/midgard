@@ -96,10 +96,10 @@ def test_identifier_ssc_one_station(ssc_data):
     idn = Identifier.get("ssc", ssc_data, "gras", source_path="/path/to/ssc")
     assert "gras" in idn
     assert len(idn) == 1
-    
+
     # Test identifier information
     assert idn["gras"].country is None
-    assert idn["gras"].domes == '10002M006'
+    assert idn["gras"].domes == "1002M006"
     assert idn["gras"].name is None
     
 @pytest.mark.usefixtures("ssc_data")

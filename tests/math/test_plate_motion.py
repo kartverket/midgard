@@ -1,7 +1,9 @@
 """Tests for the math.site_velocity-module
 
-    Note: If '-s' option is used by calling pytest, then also debug messages are printed.
+Note: pytest can be started with commando:
+    python -m pytest -s test_interpolation.py
 """
+
 # Third party imports
 import pytest
 import numpy as np
@@ -77,6 +79,7 @@ def test_as_spherical_and_to_cartesian():
     print(f"DEBUG test_as_spherical_and_to_cartesian: crt({crt[0]:.3f}, {crt[1]:.3f}, {crt[2]:.3f}); "
           f"expected_crt({expected_crt[0]:.3f}, {expected_crt[1]:.3f}, {expected_crt[2]:.3f}))")
     np.testing.assert_allclose(crt, expected_crt, rtol=0, atol=1e-3)
+   
     
 def test_as_cartesian():
     """Test as_spherical() and to_cartesian() function

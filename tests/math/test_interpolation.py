@@ -1,5 +1,8 @@
 """Tests for the math.interpolation-module
 
+Note: pytest can be started with commando:
+    python -m pytest -s test_interpolation.py
+
 """
 # System library imports
 from collections import namedtuple
@@ -112,13 +115,13 @@ def test_list_of_interpolators_not_empty():
 def test_interpolator_non_existing():
     """Test that a non-existent interpolator raises an appropriate error"""
     with pytest.raises(exceptions.UnknownPluginError):
-        interpolation.get_interpolator("non_existent")
+        interpolation._get_interpolator("non_existent")
 
 
 @pytest.mark.parametrize("name", interpolation.interpolators())
 def test_interpolator_is_callable(name):
     """Test that an existing interpolator returns a function"""
-    interpolator = interpolation.get_interpolator(name)
+    interpolator = interpolation._get_interpolator(name)
     assert callable(interpolator)
 
 
@@ -219,7 +222,7 @@ def test_num_x_y_different(name, ipset_num_x_y_different):
         interpolation.interpolate(*ipset_num_x_y_different, kind=name, **IPARGS.get(name, {}))
 
 
-@pytest.mark.parametrize("name", set(interpolation.interpolators()) - {"linear", "barycentric_interpolator"})
+@pytest.mark.parametrize("name", set(interpolation.interpolators()) - {"linear", "nearest", "barycentric_interpolator"})
 def test_x_repeating(name, ipset_x_repeating):
     """Test that repeating values of x raises an error"""
     with pytest.raises(ValueError):

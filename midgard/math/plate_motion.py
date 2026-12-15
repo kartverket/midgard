@@ -54,7 +54,7 @@ class PlateMotion():
         
         Args:
             pos:     Station position in geocentric coordinates (X,Y,Z) in meter
-            system:  Choose coordinates sytem:
+            system:  Choose in which coordinate sytem the output should be shown:
                         trs: Terrestial reference system. Geocentric coordinates in x,y,z
                         enu: Topocentric coordinates (East, North, Up)
             

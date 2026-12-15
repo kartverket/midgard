@@ -15,6 +15,7 @@ from typing import Any, Dict
 import numpy as np
 
 # Midgard imports
+from midgard.data.time import Time
 from midgard.dev import log, plugins
 from midgard.files import files
 
@@ -101,7 +102,7 @@ def gamit_apr_eq(
                 vy_sig = sc.vel_sigma[1] or np.nan
                 vz_sig = sc.vel_sigma[2] or np.nan
 
-                epoch = sc.ref_epoch.decimalyear if sc.ref_epoch else 0
+                epoch = Time(sc.ref_epoch, scale="utc", fmt="datetime").decimalyear if sc.ref_epoch else 0
                 comment = f"{sc.system} from {sc.source} ({source_path})"
 
                 # 0194_GPS -3766965.51519  3211877.12142  4008334.28035  -0.01140  -0.00413  -0.00472 2010.0     0.00082  0.00069  0.00070  0.00006  0.00005  0.00006 21752S001 from ITRF2014

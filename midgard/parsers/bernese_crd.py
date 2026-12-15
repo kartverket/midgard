@@ -12,10 +12,13 @@ Description:
 
 Reads data from files in Bernese v5.2 CRD format.
 
+The parser can also read a modified CRD file, where 9-character (e.g. TRO100NOR) station identifiers are used instead
+of 4-character (e.g. TRO1) station identifiers.
+
 """
 # Standard library imports
 from datetime import datetime
-from typing import Any, Callable, Dict, List
+from typing import Any, Callable, Dict, List, Tuple
 
 # External library imports
 import numpy as np
@@ -67,7 +70,7 @@ class BerneseCrdParser(LineParser):
             Dict:  Parameters needed by np.genfromtxt to parse the input file.
         """
 
-        # Parse header 
+        # Parse header and station identifier information
         #
         # ----+----1----+----2----+----3----+----4----+----5----+----6----+----7----+----8--
         # 20216 Week solution coordinates and sinex                        23-OCT-18 07:05
@@ -76,30 +79,54 @@ class BerneseCrdParser(LineParser):
         #
         # NUM  STATION NAME           X (M)          Y (M)          Z (M)     FLAG     SYSTEM
         #
-        self._parse_header()
+        #   1  0ABI00SWE         2233557.47676   761080.39008  5906186.08412    A      G
+        ninechar_id = self._parse_header_station_identifier()
 
-        # Parse data
-        # 
-        # ----+----1----+----2----+----3----+----4----+----5----+----6----+----7----+----8--
-        #   1  0ABI              2233557.47676   761080.39008  5906186.08412    A      G
-        #   2  AASC              3172870.25685   604208.64396  5481574.60291    A      G E
-        #   3  ADAC              1916240.25705   963577.10453  5986596.68012    A      G E
-        #   4  REYK              2587383.89197 -1043033.60556  5716564.19973    A      G E
-        #   5  REYZ              2587383.61728 -1043032.73718  5716564.50521
-        #   6  RIGA              3183898.83876  1421478.77924  5322810.95829    W      G E
-        #   7  RIND              2860555.73826   463969.57221  5662948.95409    A      G E
-        return dict(
-            autostrip=True,
-            comments="#",
-            names=("num", "station", "domes", "pos_x", "pos_y", "pos_z", "flag"),
-            delimiter=(3, 6, 10, 17, 15, 15, 5),
-            dtype=("f8", "U4", "U10", "f8", "f8", "f8", "U1"),
-            skip_header=6,
-        )
+        if ninechar_id:
+
+            # Parse data
+            # 
+            # ----+----1----+----2----+----3----+----4----+----5----+----6----+----7----+----8--
+            #   1  0ABI00SWE         2233557.47676   761080.39008  5906186.08412    A      G
+            #   2  REYK00ISL         2587383.89197 -1043033.60556  5716564.19973    A      G E
+            #   3  REYZ00ISL         2587383.61728 -1043032.73718  5716564.50521
+            #   4  RIGA00LVA         3183898.83876  1421478.77924  5322810.95829    W      G E
+            #   5  STAS00NOR         3275753.90940  321110.862600  5445041.88170    A      G E
+            return dict(
+                autostrip=True,
+                comments="#",
+                names=("num", "station", "domes", "pos_x", "pos_y", "pos_z", "flag"),
+                delimiter=(3, 11, 10, 17, 15, 15, 5),
+                dtype=("f8", "U9", "U10", "f8", "f8", "f8", "U1"),
+                skip_header=6,
+            )
+
+        else:
+
+            # Parse data
+            # 
+            # ----+----1----+----2----+----3----+----4----+----5----+----6----+----7----+----8--
+            #   1  0ABI         2233557.47676   761080.39008  5906186.08412    A      G
+            #   2  REYK         2587383.89197 -1043033.60556  5716564.19973    A      G E
+            #   3  REYZ         2587383.61728 -1043032.73718  5716564.50521
+            #   4  RIGA         3183898.83876  1421478.77924  5322810.95829    W      G E
+            #   5  STAS         3275753.90940  321110.862600  5445041.88170    A      G E
+            return dict(
+                autostrip=True,
+                comments="#",
+                names=("num", "station", "domes", "pos_x", "pos_y", "pos_z", "flag"),
+                delimiter=(3, 6, 10, 17, 15, 15, 5),
+                dtype=("f8", "U4", "U10", "f8", "f8", "f8", "U1"),
+                skip_header=6,
+            )
 
 
-    def _parse_header(self) -> None:
-        """Parse header
+    def _parse_header_station_identifier(self) -> bool:
+        """Parse header and station identifier information (4-character or 9-character station identifier)
+
+        Returns:
+            Boolean indicating if the 9-character station identifier (e.g. TRO100NOR) is used instead of the
+            4-character station name
         """
         with files.open(self.file_path, mode="rt", encoding=self.file_encoding) as fid:
             
@@ -110,7 +137,16 @@ class BerneseCrdParser(LineParser):
         
                     self.meta["ref_frame"] = words[0]
                     self.meta["ref_epoch"] =  f"{words[1]}T{words[2]}"
-                    break
+
+                # Determine length of station names
+                if "ref_frame" in self.meta.keys(): # Guarantee, that header information is read
+                    digits = tuple("0123456789")
+                    if line.strip().startswith(digits):
+                        station_name = line.split()[1].strip()
+                        ninechar_id = True if len(station_name) == 9 else False
+                        break
+
+        return ninechar_id
 
     #
     # SETUP POSTPROCESSORS
@@ -176,8 +212,8 @@ class BerneseCrdParser(LineParser):
         | domes                    | numpy.ndarray  | Domes number                                                     |
         | flag                     | numpy.ndarray  | Station flag (see section 24.7.1 of Bernese GNSS software        |
         |                          |                | version 5.2, November 2015)                                      |
+        | site_pos                 | Position       | Geocentric station coordinates x, y and z                        |
         | station                  | numpy.ndarray  | Station name                                                     |
-        | site_pos                 | PositionTable  | Station coordinates given as PositionTable object                |
 
             and following Dataset `meta` data:
 
