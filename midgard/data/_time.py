@@ -226,6 +226,20 @@ class TimeBase(np.ndarray):
 
         return self.jd > other.jd
 
+    @property
+    def _fmt_ndim(self):
+        return self._formats()[self.fmt].ndim
+
+    @property
+    @lru_cache()
+    def isarray(self):
+        if len(self) > 1:
+            return True
+        if len(self) == 1:
+            if self._fmt_ndim > 1:
+                return self.ndim != 1
+            return self.ndim > 0
+
     @lru_cache()
     def to_scale(self, scale: str) -> "TimeBase":
         """Convert to a different scale
@@ -374,14 +388,17 @@ class TimeBase(np.ndarray):
         """Return list of valid attributes for this object"""
         # Pick one element to avoid doing calculations on a large array 
         obj = self if len(self) == 1 else self[0]
-
         scales_and_formats = []
         for scale in obj._scales():
             try:
                 _find_conversion_hops(self.cls_name, (obj.scale, scale))
                 # Add scales
-                scales_and_formats.append(scale)
-                scale_time = getattr(obj, scale)
+                try:
+                    scale_time = getattr(obj, scale)
+                    scales_and_formats.append(scale)
+                except:
+                    # Skip scale if conversion fails for any reason
+                    continue
                 fmt_cls = obj.cls_name.replace("Array", "Format")
                 for fmt in _FORMATS.get(fmt_cls, {}):
                     # Add system fields
@@ -392,7 +409,9 @@ class TimeBase(np.ndarray):
                                 scales_and_formats.append(f"{scale}.{fmt}.{f}")
                         else:
                             scales_and_formats.append(f"{scale}.{fmt}")
-                    except ValueError:
+                    except (ValueError, OverflowError):
+                        # datetime is limited to years 1-9999 and datetime.min and datetime.max may
+                        # cause OverflowError when converting between time scales
                         pass  # Skip formats that are invalid for that scale
             except exceptions.UnknownConversionError:
                 pass  # Skip systems that cannot be converted to
@@ -403,6 +422,7 @@ class TimeBase(np.ndarray):
     def plot_fields(self):
         """Returns list of attributes that can be plotted"""
         obj = self if len(self) == 1 else self[0]
+
         fieldnames = set(self.fieldnames())
         text_fields = set()
         for f in fieldnames:
@@ -439,7 +459,10 @@ class TimeBase(np.ndarray):
 
     def __eq__(self, other):
         if isinstance(other, self.__class__):
-            return np.all(self.jd1 == other.jd1) and np.all(self.jd2 == other.jd2)
+            _jd1 = np.all(self.jd1 == other.jd1)
+            _jd2 = np.all(self.jd2 == other.jd2)
+            _ndim = self.ndim == other.ndim
+            return _jd1 and _jd2 and _ndim
         else:
             return NotImplemented
 
@@ -465,8 +488,7 @@ class TimeBase(np.ndarray):
             raise AttributeError(f"{type(self).__name__!r} has no attribute {key!r}") from None
 
     def __len__(self):
-        fmt_ndim = self._formats()[self.fmt].ndim
-        return int(self.size / fmt_ndim)
+        return int(self.size / self._fmt_ndim)
 
     def __setattr__(self, name, value):
         raise AttributeError(f"{self.__class__.__name__} object does not support item assignment ")
@@ -634,22 +656,41 @@ class TimeArray(TimeBase):
     def mean(self):
         """Mean time
 
+        Uses mjd to compute the mean value. But returns a time object of same class and format as self.
+
         Returns:
             Time:    Time object containing the mean time
         """
-        if self.size == 1 or self.size == 0:
+        if not self.isarray:
             return self
 
-        return self._cls_scale(self.scale)(np.mean(self.utc.jd), fmt="jd")
+        mjd_mean = np.mean(self.mjd)
+        mjd_time = self._cls_scale(self.scale)(mjd_mean, fmt="mjd")
+        fmt_time = mjd_time.to_format(self.fmt)
+        return self._cls_scale(self.scale)(fmt_time, fmt=self.fmt)
 
     @property
     @lru_cache()
     def min(self):
+        """Minimum time
+
+        Returns:
+            Time:     Time object containing the minimum time
+        """
+        if not self.isarray:
+            return self
         return self[np.argmin(self.jd)]
 
     @property
     @lru_cache()
     def max(self):
+        """Maximum time
+
+        Returns:
+            Time:    Time ojbect containing the maximum time
+        """
+        if not self.isarray:
+            return self
         return self[np.argmax(self.jd)]
 
     @property
@@ -1172,14 +1213,16 @@ class TimeDateTime(TimeFormat):
 
     @classmethod
     def _to_jds(cls, val, val2=None, scale=None):
-        try:
+        if isinstance(val, datetime):
+            if val2 is not None:
+                if not isinstance(val2, timedelta):
+                    raise ValueError(f"val2 should be timedelta (not {val2}) for format {cls.fmt} when val is datetime")
+                val = val + val2
+            return cls._dt2jd(val)
+        else:
             if val2 is not None:
                 val = np.asarray(val) + np.asarray(val2)
             return np.array([cls._dt2jd(dt) for dt in val]).T
-        except TypeError:
-            if val2 is not None:
-                val = val + val2
-            return cls._dt2jd(val)
 
     @classmethod
     @lru_cache()
@@ -1389,8 +1432,8 @@ class TimeDecimalYear(TimeFormat):
     @lru_cache()
     def _year2days(cls, year, scale):
         """Computes number of days in year, including leap seconds"""
-        if year == datetime.max.year:
-            # Assume there will be 365 days in the year 9999
+        if year == datetime.max.year or year == datetime.min.year:
+            # Assume there will be 365 days in the year 9999 and year 1
             return 365
 
         t_start = TimeArray.create(datetime(year, 1, 1), scale=scale, fmt="datetime")
@@ -1400,6 +1443,7 @@ class TimeDecimalYear(TimeFormat):
             # Account for leap seconds in UTC by differencing one TAI year
             t_start = getattr(t_start, "tai")
             t_end = getattr(t_end, "tai")
+
         return (t_end - t_start).days
 
 
@@ -1427,10 +1471,10 @@ class TimeYyDddSssss(TimeFormat):
         if val2 is not None:
             raise ValueError(f"val2 should be None (not {val2}) for format {fmt}")
 
-        try:
+        if isinstance(val, (str, np.str_)):
+            return cls._yds2jd(val)
+        else:
             return np.array([cls._yds2jd(v) for v in val]).T
-        except TypeError:
-            cls._yds2jd(val)
 
     @classmethod
     @lru_cache()
@@ -1477,10 +1521,10 @@ class TimeYyyyDddSssss(TimeFormat):
         if val2 is not None:
             raise ValueError(f"val2 should be None (not {val2}) for format {fmt}")
 
-        try:
+        if isinstance(val, (str, np.str_)):
+            return cls._yds2jd(val)
+        else:
             return np.array([cls._yds2jd(v) for v in val]).T
-        except TypeError:
-            cls._yds2jd(val)
 
     @classmethod
     @lru_cache()
@@ -1669,15 +1713,13 @@ class TimeDeltaDateTime(TimeDeltaFormat):
 
     @classmethod
     def _to_jds(cls, val, val2, scale=None):
-        if val2 is None:
-            try:
-                val2 = [timedelta(seconds=0)] * len(val)
-            except TypeError:
+        if isinstance(val, timedelta):
+            if val2 is None:
                 val2 = timedelta(seconds=0)
-
-        try:
             days = (val + val2).total_seconds() * Unit.second2day
-        except AttributeError:
+        else:
+            if val2 is None:
+                val2 = [timedelta(seconds=0)] * len(val)
             seconds = [v1.total_seconds() + v2.total_seconds() for v1, v2 in zip(val, val2)]
             days = np.array(seconds) * Unit.second2day
 
